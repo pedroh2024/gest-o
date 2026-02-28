@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PetShop Online - Cardápio Digital</title>
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3f37c9;
+            --success: #4cc9f0;
+            --danger: #f72585;
+            --warning: #f8961e;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #6c757d;
+            --light-gray: #e9ecef;
+            --pet-green: #10b981;
+            --pet-blue: #3b82f6;
+            --pet-yellow: #f59e0b;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fb;
+            color: var(--dark);
+        }
+        
+        /* ========== HEADER ========== */
+        .menu-header {
+            text-align: center;
+            padding: 30px 20px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+        
+        .menu-header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .menu-header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .admin-link {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .admin-link:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        /* ========== CATEGORIAS ========== */
+        .categories {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+            padding: 0 20px;
+        }
+        
+        .category-btn {
+            padding: 12px 25px;
+            background: white;
+            border: 2px solid var(--light-gray);
+            border-radius: 50px;
+            font-weight: 600;
+            color: var(--gray);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .category-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        
+        /* ========== PRODUTOS ========== */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+            padding: 0 20px;
+        }
+        
+        .menu-product-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s;
+            position: relative;
+        }
+        
+        .menu-product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+        }
+        
+        .product-image {
+            height: 180px;
+            background: linear-gradient(135deg, var(--light-gray), #e0e5ec);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        
+        .product-image i {
+            font-size: 4rem;
+            color: var(--primary);
+            opacity: 0.7;
+        }
+        
+        .product-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: var(--success);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .product-info {
+            padding: 20px;
+        }
+        
+        .product-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+            color: var(--dark);
+        }
+        
+        .product-description {
+            color: var(--gray);
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+            line-height: 1.4;
+        }
+        
+        .product-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .product-price {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .add-to-cart {
+            background: var(--primary);
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .add-to-cart:hover {
+            background: var(--secondary);
+            transform: scale(1.1);
+        }
+        
+        .add-to-cart:disabled {
+            background: var(--gray);
+            cursor: not-allowed;
+        }
+        
+        /* ========== CARRINHO ========== */
+        .cart-sidebar {
+            position: fixed;
+            top: 0;
+            right: -400px;
+            width: 400px;
+            height: 100vh;
+            background: white;
+            box-shadow: -5px 0 30px rgba(0, 0, 0, 0.1);
+            transition: right 0.3s;
+            z-index: 1001;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .cart-sidebar.open {
+            right: 0;
+        }
+        
+        .cart-header {
+            padding: 25px;
+            border-bottom: 1px solid var(--light-gray);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .cart-header h2 {
+            color: var(--dark);
+        }
+        
+        .close-cart {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--gray);
+            cursor: pointer;
+        }
+        
+        .cart-items {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+        
+        .cart-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background: var(--light);
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .cart-item-img {
+            width: 60px;
+            height: 60px;
+            background: var(--light-gray);
+            border-radius: 10px;
+            margin-right: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .cart-item-img i {
+            font-size: 1.5rem;
+            color: var(--primary);
+        }
+        
+        .cart-item-info {
+            flex: 1;
+        }
+        
+        .cart-item-name {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .cart-item-price {
+            color: var(--primary);
+            font-weight: 600;
+        }
+        
+        .cart-item-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .quantity-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: none;
+            background: var(--light-gray);
+            color: var(--dark);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .cart-quantity {
+            font-weight: 600;
+            min-width: 30px;
+            text-align: center;
+        }
+        
+        .remove-item {
+            background: none;
+            border: none;
+            color: var(--danger);
+            cursor: pointer;
+            margin-left: 10px;
+        }
+        
+        .cart-footer {
+            padding: 25px;
+            border-top: 1px solid var(--light-gray);
+        }
+        
+        .cart-total {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+        
+        .checkout-btn {
+            width: 100%;
+            padding: 15px;
+            background: var(--success);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .checkout-btn:hover {
+            background: #3da8c9;
+        }
+        
+        .cart-toggle {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: var(--primary);
+            color: white;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 10px 20px rgba(67, 97, 238, 0.3);
+            z-index: 1000;
+        }
+        
+        .cart-count {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--danger);
+            color: white;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        /* ========== MODAL CHECKOUT ========== */
+        .checkout-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1002;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .checkout-modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid var(--light-gray);
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+        
+        textarea {
+            resize: vertical;
+        }
+        
+        .form-actions {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+        
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: var(--secondary);
+        }
+        
+        .btn-secondary {
+            background: var(--light-gray);
+            color: var(--dark);
+        }
+        
+        /* ========== OVERLAY ========== */
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+        }
+        
+        .overlay.active {
+            display: block;
+        }
+        
+        /* ========== RESPONSIVO ========== */
+        @media (max-width: 768px) {
+            .cart-sidebar {
+                width: 100%;
+                right: -100%;
+            }
+            
+            .products-grid {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            }
+            
+            .menu-header h1 {
+                font-size: 2rem;
+            }
+            
+            .admin-link {
+                position: relative;
+                top: 0;
+                right: 0;
+                margin-top: 15px;
+                display: inline-block;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .products-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .categories {
+                gap: 10px;
+            }
+            
+            .category-btn {
+                padding: 10px 15px;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- ========== CARDÁPIO DIGITAL ========== -->
+    <div id="menu-page">
+        <!-- Header -->
+        <div class="menu-header">
+            <a href="painel.html" class="admin-link">📊 Acesso Administrativo</a>
+            <h1>🐾 PetShop Online</h1>
+            <p>Produtos de qualidade para seu pet com entrega rápida!</p>
+        </div>
+
+        <!-- Categorias -->
+        <div class="categories">
+            <button class="category-btn active" onclick="filterCategory('all')">Todos</button>
+            <button class="category-btn" onclick="filterCategory('racao')">Rações</button>
+            <button class="category-btn" onclick="filterCategory('petisco')">Petiscos</button>
+            <button class="category-btn" onclick="filterCategory('higiene')">Higiene</button>
+            <button class="category-btn" onclick="filterCategory('brinquedo')">Brinquedos</button>
+            <button class="category-btn" onclick="filterCategory('acessorio')">Acessórios</button>
+        </div>
+
+        <!-- Produtos -->
+        <div id="menu-products" class="products-grid">
+            <!-- Produtos serão carregados dinamicamente -->
+        </div>
+
+        <!-- Botão do Carrinho -->
+        <button class="cart-toggle" onclick="toggleCart()">
+            <i class="fas fa-shopping-cart"></i>
+            <span class="cart-count">0</span>
+        </button>
+
+        <!-- Overlay -->
+        <div class="overlay" onclick="toggleCart()"></div>
+
+        <!-- Carrinho Sidebar -->
+        <div class="cart-sidebar">
+            <div class="cart-header">
+                <h2>🛒 Seu Carrinho</h2>
+                <button class="close-cart" onclick="toggleCart()">×</button>
+            </div>
+            
+            <div class="cart-items" id="cart-items">
+                <!-- Itens do carrinho serão inseridos aqui -->
+            </div>
+            
+            <div class="cart-footer">
+                <div class="cart-total">
+                    <span>Total:</span>
+                    <span id="cart-total">R$ 0,00</span>
+                </div>
+                <button class="checkout-btn" onclick="openCheckout()">
+                    <i class="fas fa-paper-plane"></i> Finalizar Pedido
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== MODAL CHECKOUT ========== -->
+    <div id="checkout-modal" class="checkout-modal">
+        <div class="checkout-modal-content">
+            <h2 style="margin-bottom: 25px; color: var(--primary);">📝 Finalizar Pedido</h2>
+            
+            <div class="form-group">
+                <label for="client-name">Nome Completo *</label>
+                <input type="text" id="checkout-name" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="client-phone">Telefone (WhatsApp) *</label>
+                <input type="tel" id="checkout-phone" placeholder="(11) 99999-9999" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="client-address">Endereço Completo *</label>
+                <input type="text" id="checkout-address" placeholder="Rua, Número" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="client-complement">Complemento</label>
+                <input type="text" id="checkout-complement" placeholder="Apartamento, Bloco, etc.">
+            </div>
+            
+            <div class="form-group">
+                <label for="client-neighborhood">Bairro *</label>
+                <input type="text" id="checkout-neighborhood" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="client-notes">Observações</label>
+                <textarea id="checkout-notes" rows="3" placeholder="Ex: Casa com portão azul, deixar com o porteiro, horário preferencial..."></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label for="payment-method">Forma de Pagamento *</label>
+                <select id="payment-method" required>
+                    <option value="">Selecione...</option>
+                    <option value="dinheiro">Dinheiro na Entrega</option>
+                    <option value="pix">PIX (Antecipado)</option>
+                    <option value="cartao">Cartão na Entrega</option>
+                    <option value="cartao_maquina">Cartão (Máquina na Porta)</option>
+                </select>
+            </div>
+            
+            <div id="order-summary" style="background: #f8f9fa; padding: 15px; border-radius: 10px; margin: 20px 0;">
+                <!-- Resumo do pedido será inserido aqui -->
+            </div>
+            
+            <div class="form-actions">
+                <button type="button" class="btn btn-secondary" onclick="closeCheckout()">Cancelar</button>
+                <button type="button" class="btn btn-primary" onclick="finalizeOrder()">
+                    <i class="fab fa-whatsapp"></i> Enviar Pedido
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========== DADOS DO SISTEMA ==========
+        let products = [];
+        let cart = [];
+        let whatsappNumber = "+5511999999999"; // Número do WhatsApp do estabelecimento
+
+        // ========== INICIALIZAÇÃO ==========
+        window.addEventListener('load', function() {
+            loadData();
+            renderMenuProducts();
+            updateCart();
+        });
+
+        // ========== CARREGAR DADOS ==========
+        function loadData() {
+            // Tentar carregar produtos do localStorage do painel
+            try {
+                const savedProducts = localStorage.getItem('petstock-products');
+                if (savedProducts) {
+                    products = JSON.parse(savedProducts);
+                } else {
+                    // Dados padrão se não encontrar
+                    products = getDefaultProducts();
+                }
+            } catch (e) {
+                products = getDefaultProducts();
+            }
+            
+            // Carregar carrinho salvo
+            const savedCart = localStorage.getItem('petstock-menu-cart');
+            if (savedCart) {
+                cart = JSON.parse(savedCart);
+            }
+            
+            // Carregar configurações
+            const savedWhatsapp = localStorage.getItem('petstock-whatsapp');
+            if (savedWhatsapp) {
+                whatsappNumber = savedWhatsapp;
+            }
+        }
+
+        function getDefaultProducts() {
+            return [
+                { id: 1, name: 'Ração Premium Cães 15kg', category: 'racao', price: 129.90, stock: 15, minStock: 5, unit: 'kg' },
+                { id: 2, name: 'Ração para Gatos 10kg', category: 'racao', price: 89.90, stock: 22, minStock: 5, unit: 'kg' },
+                { id: 3, name: 'Petisco Ossinho', category: 'petisco', price: 12.90, stock: 45, minStock: 10, unit: 'unidade' },
+                { id: 4, name: 'Shampoo para Cães', category: 'higiene', price: 24.90, stock: 18, minStock: 5, unit: 'unidade' },
+                { id: 5, name: 'Brinquedo Pelúcia', category: 'brinquedo', price: 19.90, stock: 30, minStock: 8, unit: 'unidade' },
+                { id: 6, name: 'Coleira Antipulgas', category: 'acessorio', price: 34.90, stock: 12, minStock: 3, unit: 'unidade' },
+                { id: 7, name: 'Areia Sanitária 4kg', category: 'higiene', price: 18.90, stock: 25, minStock: 6, unit: 'kg' },
+                { id: 8, name: 'Ração Filhotes 12kg', category: 'racao', price: 109.90, stock: 8, minStock: 3, unit: 'kg' },
+                { id: 9, name: 'Tapete Higiênico 30un', category: 'higiene', price: 42.90, stock: 20, minStock: 5, unit: 'unidade' },
+                { id: 10, name: 'Biscoito para Gatos', category: 'petisco', price: 8.90, stock: 50, minStock: 15, unit: 'unidade' }
+            ];
+        }
+
+        // ========== PRODUTOS ==========
+        function renderMenuProducts(category = 'all') {
+            const container = document.getElementById('menu-products');
+            container.innerHTML = '';
+            
+            const filteredProducts = category === 'all' 
+                ? products 
+                : products.filter(p => p.category === category);
+            
+            filteredProducts.forEach(product => {
+                const card = document.createElement('div');
+                card.className = 'menu-product-card';
+                card.innerHTML = `
+                    <div class="product-image">
+                        <i class="fas ${getCategoryIcon(product.category)}"></i>
+                        ${product.stock < product.minStock ? '<span class="product-badge">Estoque Baixo</span>' : ''}
+                        ${product.stock === 0 ? '<span class="product-badge" style="background: var(--danger);">Esgotado</span>' : ''}
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-title">${product.name}</h3>
+                        <p class="product-description">${getProductDescription(product)}</p>
+                        <div class="product-footer">
+                            <div class="product-price">R$ ${product.price.toFixed(2).replace('.', ',')}</div>
+                            <button class="add-to-cart" onclick="addToCart(${product.id})" ${product.stock === 0 ? 'disabled' : ''}>
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function getCategoryIcon(category) {
+            const icons = {
+                'racao': 'fa-bone',
+                'petisco': 'fa-cookie-bite',
+                'higiene': 'fa-shower',
+                'brinquedo': 'fa-baseball-ball',
+                'acessorio': 'fa-tshirt'
+            };
+            return icons[category] || 'fa-paw';
+        }
+
+        function getProductDescription(product) {
+            const descriptions = {
+                'racao': 'Ração premium para saúde completa do seu pet',
+                'petisco': 'Petisco saboroso para recompensa e treinamento',
+                'higiene': 'Produtos para higiene, limpeza e cuidado',
+                'brinquedo': 'Diversão e entretenimento para horas de lazer',
+                'acessorio': 'Acessórios para conforto, segurança e estilo'
+            };
+            return descriptions[product.category] || 'Produto de qualidade para seu pet';
+        }
+
+        function filterCategory(category) {
+            document.querySelectorAll('.category-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            renderMenuProducts(category);
+        }
+
+        // ========== CARRINHO ==========
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+            
+            const existingItem = cart.find(item => item.id === productId);
+            
+            if (existingItem) {
+                if (existingItem.quantity < product.stock) {
+                    existingItem.quantity++;
+                } else {
+                    alert('Estoque insuficiente!');
+                    return;
+                }
+            } else {
+                cart.push({
+                    id: product.id,
+                    name: product.name,
+                    price: product.price,
+                    quantity: 1,
+                    stock: product.stock
+                });
+            }
+            
+            updateCart();
+        }
+
+        function updateCart() {
+            // Atualizar contador
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            document.querySelector('.cart-count').textContent = totalItems;
+            
+            // Atualizar lista
+            const container = document.getElementById('cart-items');
+            container.innerHTML = '';
+            
+            let total = 0;
+            
+            cart.forEach((item, index) => {
+                const itemTotal = item.price * item.quantity;
+                total += itemTotal;
+                
+                const cartItem = document.createElement('div');
+                cartItem.className = 'cart-item';
+                cartItem.innerHTML = `
+                    <div class="cart-item-img">
+                        <i class="fas fa-box"></i>
+                    </div>
+                    <div class="cart-item-info">
+                        <div class="cart-item-name">${item.name}</div>
+                        <div class="cart-item-price">R$ ${item.price.toFixed(2).replace('.', ',')}</div>
+                    </div>
+                    <div class="cart-item-controls">
+                        <button class="quantity-btn" onclick="updateQuantity(${index}, -1)">-</button>
+                        <span class="cart-quantity">${item.quantity}</span>
+                        <button class="quantity-btn" onclick="updateQuantity(${index}, 1)">+</button>
+                        <button class="remove-item" onclick="removeFromCart(${index})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                `;
+                container.appendChild(cartItem);
+            });
+            
+            // Atualizar total
+            document.getElementById('cart-total').textContent = `R$ ${total.toFixed(2).replace('.', ',')}`;
+            
+            // Salvar carrinho
+            localStorage.setItem('petstock-menu-cart', JSON.stringify(cart));
+        }
+
+        function updateQuantity(index, change) {
+            const item = cart[index];
+            const product = products.find(p => p.id === item.id);
+            
+            const newQuantity = item.quantity + change;
+            
+            if (newQuantity < 1) {
+                removeFromCart(index);
+                return;
+            }
+            
+            if (newQuantity > product.stock) {
+                alert('Estoque insuficiente!');
+                return;
+            }
+            
+            item.quantity = newQuantity;
+            updateCart();
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            updateCart();
+        }
+
+        function toggleCart() {
+            const cartSidebar = document.querySelector('.cart-sidebar');
+            const overlay = document.querySelector('.overlay');
+            
+            cartSidebar.classList.toggle('open');
+            overlay.classList.toggle('active');
+        }
+
+        // ========== CHECKOUT ==========
+        function openCheckout() {
+            if (cart.length === 0) {
+                alert('Seu carrinho está vazio!');
+                return;
+            }
+            
+            toggleCart();
+            document.getElementById('checkout-modal').style.display = 'flex';
+            
+            // Preencher resumo
+            updateOrderSummary();
+        }
+
+        function closeCheckout() {
+            document.getElementById('checkout-modal').style.display = 'none';
+        }
+
+        function updateOrderSummary() {
+            const container = document.getElementById('order-summary');
+            let html = '<h4 style="margin-bottom: 15px;">Resumo do Pedido</h4>';
+            
+            let total = 0;
+            cart.forEach(item => {
+                const itemTotal = item.price * item.quantity;
+                total += itemTotal;
+                
+                html += `
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 0.9rem;">
+                        <span>${item.name} x${item.quantity}</span>
+                        <span>R$ ${itemTotal.toFixed(2).replace('.', ',')}</span>
+                    </div>
+                `;
+            });
+            
+            html += `
+                <hr style="margin: 10px 0; border-color: #ddd;">
+                <div style="display: flex; justify-content: space-between; font-weight: bold;">
+                    <span>Total do Pedido:</span>
+                    <span>R$ ${total.toFixed(2).replace('.', ',')}</span>
+                </div>
+            `;
+            
+            container.innerHTML = html;
+        }
+
+        // ========== FINALIZAR PEDIDO ==========
+        function finalizeOrder() {
+            // Coletar dados do formulário
+            const name = document.getElementById('checkout-name').value.trim();
+            const phone = document.getElementById('checkout-phone').value.trim();
+            const address = document.getElementById('checkout-address').value.trim();
+            const complement = document.getElementById('checkout-complement').value.trim();
+            const neighborhood = document.getElementById('checkout-neighborhood').value.trim();
+            const notes = document.getElementById('checkout-notes').value.trim();
+            const payment = document.getElementById('payment-method').value;
+            
+            // Validação
+            if (!name || !phone || !address || !neighborhood || !payment) {
+                alert('Por favor, preencha todos os campos obrigatórios (*)');
+                return;
+            }
+            
+            // Validar telefone
+            const phoneRegex = /^\(?\d{2}\)?\s?\d{4,5}-?\d{4}$/;
+            if (!phoneRegex.test(phone.replace(/\s/g, ''))) {
+                alert('Por favor, insira um telefone válido');
+                return;
+            }
+            
+            // Calcular total
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            
+            // Gerar ID único
+            const orderId = 'P' + Date.now().toString().slice(-6);
+            const orderDate = new Date();
+            
+            // Criar pedido
+            const order = {
+                id: orderId,
+                date: orderDate,
+                customer: { 
+                    name, 
+                    phone: formatPhone(phone), 
+                    address, 
+                    complement, 
+                    neighborhood, 
+                    notes 
+                },
+                items: cart.map(item => ({
+                    productId: item.id,
+                    name: item.name,
+                    quantity: item.quantity,
+                    price: item.price
+                })),
+                total: total,
+                paymentMethod: payment,
+                status: 'pendente',
+                source: 'cardapio-online'
+            };
+            
+            // Salvar pedido no localStorage (para o painel acessar)
+            saveOrderToLocalStorage(order);
+            
+            // Atualizar estoque no localStorage
+            updateStockInLocalStorage(order.items);
+            
+            // Limpar carrinho
+            cart = [];
+            updateCart();
+            
+            // Fechar modais
+            closeCheckout();
+            toggleCart();
+            
+            // Enviar para WhatsApp
+            sendOrderToWhatsApp(order);
+            
+            // Mostrar confirmação
+            alert(`Pedido #${orderId} realizado com sucesso! Você será redirecionado para o WhatsApp.`);
+        }
+
+        function formatPhone(phone) {
+            // Remover tudo que não é número
+            const numbers = phone.replace(/\D/g, '');
+            
+            // Formatar: (11) 99999-9999
+            if (numbers.length === 11) {
+                return `(${numbers.substring(0, 2)}) ${numbers.substring(2, 7)}-${numbers.substring(7)}`;
+            } else if (numbers.length === 10) {
+                return `(${numbers.substring(0, 2)}) ${numbers.substring(2, 6)}-${numbers.substring(6)}`;
+            }
+            
+            return phone;
+        }
+
+        function saveOrderToLocalStorage(order) {
+            try {
+                // Carregar pedidos existentes do painel
+                let existingOrders = [];
+                const savedOrders = localStorage.getItem('petstock-orders');
+                if (savedOrders) {
+                    existingOrders = JSON.parse(savedOrders);
+                }
+                
+                // Adicionar novo pedido
+                existingOrders.push(order);
+                
+                // Salvar de volta
+                localStorage.setItem('petstock-orders', JSON.stringify(existingOrders));
+                
+                // Incrementar contador
+                let orderCounter = parseInt(localStorage.getItem('petstock-orderCounter') || '0');
+                orderCounter++;
+                localStorage.setItem('petstock-orderCounter', orderCounter.toString());
+                
+                console.log('Pedido salvo no localStorage:', order.id);
+            } catch (e) {
+                console.error('Erro ao salvar pedido:', e);
+            }
+        }
+
+        function updateStockInLocalStorage(orderItems) {
+            try {
+                // Carregar produtos atuais
+                let currentProducts = products;
+                
+                // Atualizar estoque
+                orderItems.forEach(item => {
+                    const product = currentProducts.find(p => p.id === item.productId);
+                    if (product) {
+                        product.stock -= item.quantity;
+                        if (product.stock < 0) product.stock = 0;
+                    }
+                });
+                
+                // Salvar produtos atualizados
+                localStorage.setItem('petstock-products', JSON.stringify(currentProducts));
+                
+                // Atualizar produtos locais
+                products = currentProducts;
+                
+                console.log('Estoque atualizado no localStorage');
+            } catch (e) {
+                console.error('Erro ao atualizar estoque:', e);
+            }
+        }
+
+        function sendOrderToWhatsApp(order) {
+            let message = `*🐾 NOVO PEDIDO - PetShop Online* 🛒\n\n`;
+            message += `*Pedido:* #${order.id}\n`;
+            message += `*Data:* ${order.date.toLocaleDateString()} ${order.date.toLocaleTimeString()}\n`;
+            message += `*Origem:* Cardápio Online\n\n`;
+            
+            message += `*👤 DADOS DO CLIENTE*\n`;
+            message += `Nome: ${order.customer.name}\n`;
+            message += `Telefone: ${order.customer.phone}\n`;
+            message += `Endereço: ${order.customer.address}\n`;
+            if (order.customer.complement) message += `Complemento: ${order.customer.complement}\n`;
+            message += `Bairro: ${order.customer.neighborhood}\n`;
+            if (order.customer.notes) message += `Observações: ${order.customer.notes}\n\n`;
+            
+            message += `*🛒 ITENS DO PEDIDO*\n`;
+            order.items.forEach(item => {
+                const itemTotal = item.price * item.quantity;
+                message += `• ${item.name} (x${item.quantity})\n`;
+                message += `  R$ ${item.price.toFixed(2)} x ${item.quantity} = R$ ${itemTotal.toFixed(2)}\n`;
+            });
+            
+            message += `\n*💰 VALORES*\n`;
+            message += `Subtotal: R$ ${order.total.toFixed(2)}\n`;
+            message += `Taxa de entrega: A combinar\n`;
+            message += `*Total aproximado: R$ ${(order.total).toFixed(2)}*\n\n`;
+            
+            message += `*💳 FORMA DE PAGAMENTO*\n`;
+            message += `${getPaymentMethodName(order.paymentMethod)}\n\n`;
+            
+            message += `📋 *STATUS:* Pendente\n`;
+            message += `⏰ *Previsão de Entrega:* 30-45 minutos\n`;
+            message += `📍 *Instruções:* Verificar disponibilidade na área`;
+            
+            // Preparar número do WhatsApp
+            const cleanPhone = whatsappNumber.replace(/\D/g, '');
+            const encodedMessage = encodeURIComponent(message);
+            
+            // Abrir WhatsApp
+            window.open(`https://wa.me/${cleanPhone}?text=${encodedMessage}`, '_blank');
+        }
+
+        function getPaymentMethodName(method) {
+            const methods = {
+                'dinheiro': '💵 Dinheiro na Entrega',
+                'pix': '📱 PIX (Antecipado)',
+                'cartao': '💳 Cartão na Entrega',
+                'cartao_maquina': '💳 Cartão (Máquina na Porta)'
+            };
+            return methods[method] || method;
+        }
+    </script>
+</body>
+</html>

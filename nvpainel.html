@@ -1,0 +1,2161 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PetStock - Gestão de Estoque</title>
+    <script src="https://www.gstatic.com/charts/loader.js"></script>
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3f37c9;
+            --success: #4cc9f0;
+            --danger: #f72585;
+            --warning: #f8961e;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #6c757d;
+            --light-gray: #e9ecef;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fb;
+            color: var(--dark);
+        }
+        
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        /* Sidebar */
+        .sidebar {
+            width: 250px;
+            background: linear-gradient(180deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 20px 0;
+            transition: all 0.3s;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .logo {
+            text-align: center;
+            padding: 20px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 20px;
+        }
+        
+        .logo h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+        
+        .nav-links {
+            list-style: none;
+            padding: 0 15px;
+        }
+        
+        .nav-links li {
+            margin-bottom: 10px;
+        }
+        
+        .nav-links a {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+        
+        .nav-links a:hover, .nav-links a.active {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        .nav-links i {
+            margin-right: 10px;
+            font-size: 1.2rem;
+        }
+        
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--light-gray);
+        }
+        
+        .header h1 {
+            font-size: 1.8rem;
+            color: var(--dark);
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+        }
+        
+        .user-info img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            margin-right: 10px;
+        }
+        
+        /* Cards */
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .card-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+        }
+        
+        .card-icon.primary {
+            background-color: var(--primary);
+        }
+        
+        .card-icon.success {
+            background-color: var(--success);
+        }
+        
+        .card-icon.warning {
+            background-color: var(--warning);
+        }
+        
+        .card-icon.danger {
+            background-color: var(--danger);
+        }
+        
+        .card-icon.info {
+            background-color: #8a2be2;
+        }
+        
+        .card h3 {
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+        }
+        
+        .card p {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+        
+        /* Tables */
+        .table-container {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+            overflow-x: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--light-gray);
+        }
+        
+        th {
+            background-color: var(--light);
+            font-weight: 600;
+        }
+        
+        tr:hover {
+            background-color: rgba(0, 0, 0, 0.02);
+        }
+        
+        .status {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .status.in-stock {
+            background-color: rgba(76, 201, 240, 0.2);
+            color: var(--success);
+        }
+        
+        .status.low-stock {
+            background-color: rgba(248, 150, 30, 0.2);
+            color: var(--warning);
+        }
+        
+        .status.out-of-stock {
+            background-color: rgba(247, 37, 133, 0.2);
+            color: var(--danger);
+        }
+        
+        .status.pendente {
+            background-color: rgba(248, 150, 30, 0.2);
+            color: var(--warning);
+        }
+        
+        .status.preparando {
+            background-color: rgba(67, 97, 238, 0.2);
+            color: var(--primary);
+        }
+        
+        .status.entregue {
+            background-color: rgba(76, 201, 240, 0.2);
+            color: var(--success);
+        }
+        
+        .status.cancelado {
+            background-color: rgba(247, 37, 133, 0.2);
+            color: var(--danger);
+        }
+        
+        /* Buttons */
+        .btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--secondary);
+        }
+        
+        .btn-success {
+            background-color: var(--success);
+            color: white;
+        }
+        
+        .btn-warning {
+            background-color: var(--warning);
+            color: white;
+        }
+        
+        .btn-danger {
+            background-color: var(--danger);
+            color: white;
+        }
+        
+        .btn-info {
+            background-color: #8a2be2;
+            color: white;
+        }
+        
+        .btn-sm {
+            padding: 5px 10px;
+            font-size: 0.8rem;
+        }
+        
+        /* Forms */
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 10px 15px;
+            border: 1px solid var(--light-gray);
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+        
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        
+        /* Login Page */
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+        }
+        
+        .login-box {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 400px;
+        }
+        
+        .login-box h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: var(--dark);
+        }
+        
+        /* Charts */
+        .chart-container {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+        }
+        
+        .chart-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        /* Tabs */
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid var(--light-gray);
+            margin-bottom: 20px;
+            overflow-x: auto;
+        }
+        
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--gray);
+            white-space: nowrap;
+        }
+        
+        .tab.active {
+            color: var(--primary);
+            border-bottom: 2px solid var(--primary);
+        }
+        
+        /* Hidden sections */
+        .section {
+            display: none;
+        }
+        
+        .section.active {
+            display: block;
+        }
+        
+        /* Alert */
+        .alert {
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .alert-warning {
+            background-color: rgba(248, 150, 30, 0.2);
+            color: var(--warning);
+            border-left: 4px solid var(--warning);
+        }
+        
+        .alert-info {
+            background-color: rgba(138, 43, 226, 0.1);
+            color: #8a2be2;
+            border-left: 4px solid #8a2be2;
+        }
+        
+        /* Product Grid */
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .product-card {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s;
+        }
+        
+        .product-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 5px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .modal-header h2 {
+            margin: 0;
+            color: var(--primary);
+        }
+        
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--gray);
+        }
+        
+        /* Order Badge */
+        .order-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            margin-left: 5px;
+        }
+        
+        .badge-online {
+            background-color: rgba(138, 43, 226, 0.2);
+            color: #8a2be2;
+        }
+        
+        .badge-store {
+            background-color: rgba(67, 97, 238, 0.2);
+            color: var(--primary);
+        }
+        
+        /* Badge Notification */
+        .badge-notification {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--danger);
+            color: white;
+            font-size: 0.7rem;
+            padding: 2px 6px;
+            border-radius: 10px;
+            min-width: 18px;
+            text-align: center;
+        }
+        
+        /* Search Input */
+        .search-container {
+            position: relative;
+            margin-bottom: 20px;
+        }
+        
+        .search-container i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray);
+        }
+        
+        .search-container input {
+            padding-left: 40px;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                height: auto;
+            }
+            
+            .nav-links {
+                display: flex;
+                overflow-x: auto;
+            }
+            
+            .nav-links li {
+                margin-bottom: 0;
+                margin-right: 10px;
+            }
+            
+            .cards {
+                grid-template-columns: 1fr;
+            }
+            
+            .tabs {
+                overflow-x: auto;
+                flex-wrap: nowrap;
+            }
+            
+            .tab {
+                padding: 8px 15px;
+                font-size: 0.9rem;
+            }
+            
+            .product-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            }
+            
+            .chart-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Login Page -->
+    <div id="login-page" class="login-container">
+        <div class="login-box">
+            <h2>PetStock - Login</h2>
+            <div class="form-group">
+                <label for="username">Usuário</label>
+                <input type="text" id="username" placeholder="Digite seu usuário">
+            </div>
+            <div class="form-group">
+                <label for="password">Senha</label>
+                <input type="password" id="password" placeholder="Digite sua senha">
+            </div>
+            <button class="btn btn-primary" style="width: 100%;" onclick="login()">Entrar</button>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div id="app" class="container" style="display: none;">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="logo">
+                <h2>PetStock</h2>
+            </div>
+            <ul class="nav-links">
+                <li><a href="#" class="active" onclick="showSection('dashboard')">
+                    <i class="fas fa-home"></i> Dashboard
+                </a></li>
+                <li><a href="#" onclick="showSection('products')">
+                    <i class="fas fa-box"></i> Produtos
+                </a></li>
+                <li><a href="#" onclick="showSection('sales')">
+                    <i class="fas fa-store"></i> Vendas Loja
+                </a></li>
+                <li><a href="#" onclick="showSection('online-orders')" id="online-orders-link">
+                    <i class="fas fa-shopping-cart"></i> Pedidos Online
+                    <span id="new-orders-badge" class="badge-notification" style="display: none;">0</span>
+                </a></li>
+                <li><a href="#" onclick="showSection('history')">
+                    <i class="fas fa-history"></i> Histórico
+                </a></li>
+                <li><a href="#" onclick="showSection('reports')">
+                    <i class="fas fa-chart-bar"></i> Relatórios
+                </a></li>
+                <li><a href="#" onclick="showSection('settings')">
+                    <i class="fas fa-cog"></i> Configurações
+                </a></li>
+                <li><a href="#" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> Sair
+                </a></li>
+            </ul>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="header">
+                <h1 id="page-title">Dashboard</h1>
+                <div class="user-info">
+                    <img src="https://ui-avatars.com/api/?name=Admin&background=4361ee&color=fff" alt="User">
+                    <span>Administrador</span>
+                </div>
+            </div>
+
+            <!-- Dashboard Section -->
+            <div id="dashboard" class="section active">
+                <!-- Alert for new online orders -->
+                <div id="new-orders-alert" class="alert alert-info" style="display: none;">
+                    <i class="fas fa-bell"></i> 
+                    <span id="new-orders-count">0</span> novo(s) pedido(s) online aguardando!
+                    <button class="btn btn-primary btn-sm" onclick="showSection('online-orders')" style="margin-left: auto;">Ver Pedidos</button>
+                </div>
+
+                <!-- Alert for low stock -->
+                <div id="low-stock-alert" class="alert alert-warning" style="display: none;">
+                    <i class="fas fa-exclamation-triangle"></i> 
+                    Atenção! <span id="low-stock-count">0</span> produtos estão com estoque baixo.
+                </div>
+
+                <!-- Cards -->
+                <div class="cards">
+                    <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <h3 id="monthly-sales">R$ 0,00</h3>
+                                <p>Vendas do Mês</p>
+                            </div>
+                            <div class="card-icon primary">
+                                <i class="fas fa-dollar-sign"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <h3 id="total-products">0</h3>
+                                <p>Produtos em Estoque</p>
+                            </div>
+                            <div class="card-icon success">
+                                <i class="fas fa-boxes"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <h3 id="online-orders-count">0</h3>
+                                <p>Pedidos Online</p>
+                            </div>
+                            <div class="card-icon info">
+                                <i class="fas fa-shopping-cart"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <h3 id="low-stock-products">0</h3>
+                                <p>Estoque Baixo</p>
+                            </div>
+                            <div class="card-icon warning">
+                                <i class="fas fa-exclamation-triangle"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts -->
+                <div class="chart-container">
+                    <h2>Vendas Mensais</h2>
+                    <div id="sales-chart" style="height: 300px;"></div>
+                </div>
+
+                <!-- Low Stock Products -->
+                <div class="table-container">
+                    <h2>Produtos com Estoque Baixo</h2>
+                    <table id="low-stock-table">
+                        <thead>
+                            <tr>
+                                <th>Produto</th>
+                                <th>Categoria</th>
+                                <th>Estoque Atual</th>
+                                <th>Estoque Mínimo</th>
+                                <th>Status</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Produtos com estoque baixo serão inseridos aqui -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Products Section -->
+            <div id="products" class="section">
+                <div class="header" style="border-bottom: none; margin-bottom: 10px;">
+                    <h1>Gestão de Produtos</h1>
+                    <button class="btn btn-primary" onclick="showAddProductModal()">
+                        <i class="fas fa-plus"></i> Adicionar Produto
+                    </button>
+                </div>
+
+                <!-- Search Products -->
+                <div class="search-container">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="search-products" placeholder="Buscar produto..." onkeyup="searchProducts()">
+                </div>
+
+                <!-- Products Grid -->
+                <div id="products-grid" class="product-grid">
+                    <!-- Produtos serão inseridos aqui -->
+                </div>
+            </div>
+
+            <!-- Sales Section (Vendas Loja Física) -->
+            <div id="sales" class="section">
+                <h1>Vendas na Loja Física</h1>
+                
+                <div class="table-container">
+                    <h2>Registrar Venda</h2>
+                    
+                    <div class="search-container">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="product-search" placeholder="Buscar produto para adicionar..." onkeyup="searchProductsForSale()">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="client-name">Nome do Cliente (opcional)</label>
+                        <input type="text" id="client-name" placeholder="Nome do cliente">
+                    </div>
+                    
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Produto</th>
+                                <th>Preço Unit.</th>
+                                <th>Estoque</th>
+                                <th>Quantidade</th>
+                                <th>Subtotal</th>
+                                <th>Ação</th>
+                            </tr>
+                        </thead>
+                        <tbody id="sales-items">
+                            <!-- Itens da venda serão adicionados aqui -->
+                        </tbody>
+                    </table>
+                    
+                    <div style="display: flex; justify-content: space-between; margin-top: 20px;">
+                        <div>
+                            <button class="btn btn-primary" onclick="addProductToSale()">
+                                <i class="fas fa-plus"></i> Adicionar Produto
+                            </button>
+                        </div>
+                        <div style="text-align: right;">
+                            <h3>Total: R$ <span id="sale-total">0,00</span></h3>
+                            <button class="btn btn-success" onclick="finalizeStoreSale()">
+                                <i class="fas fa-check"></i> Finalizar Venda
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Online Orders Section -->
+            <div id="online-orders" class="section">
+                <h1>Pedidos Online <span class="order-badge badge-online">Cardápio Digital</span></h1>
+                
+                <div class="table-container">
+                    <div class="tabs">
+                        <div class="tab active" onclick="filterOnlineOrders('pendente')">Pendentes</div>
+                        <div class="tab" onclick="filterOnlineOrders('preparando')">Em Preparação</div>
+                        <div class="tab" onclick="filterOnlineOrders('entregue')">Entregues</div>
+                        <div class="tab" onclick="filterOnlineOrders('cancelado')">Cancelados</div>
+                        <div class="tab" onclick="filterOnlineOrders('all')">Todos</div>
+                    </div>
+                    
+                    <table id="online-orders-table">
+                        <thead>
+                            <tr>
+                                <th>ID Pedido</th>
+                                <th>Cliente</th>
+                                <th>Telefone</th>
+                                <th>Itens</th>
+                                <th>Total</th>
+                                <th>Status</th>
+                                <th>Data</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Pedidos online serão inseridos aqui -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- History Section -->
+            <div id="history" class="section">
+                <h1>Histórico Completo de Vendas</h1>
+                
+                <div class="table-container">
+                    <div class="tabs">
+                        <div class="tab active" onclick="filterHistory('today')">Hoje</div>
+                        <div class="tab" onclick="filterHistory('week')">Esta Semana</div>
+                        <div class="tab" onclick="filterHistory('month')">Este Mês</div>
+                        <div class="tab" onclick="filterHistory('store')">Loja Física</div>
+                        <div class="tab" onclick="filterHistory('online')">Online</div>
+                        <div class="tab" onclick="filterHistory('all')">Todos</div>
+                    </div>
+                    
+                    <table id="sales-history">
+                        <thead>
+                            <tr>
+                                <th>Data/Hora</th>
+                                <th>Origem</th>
+                                <th>Nº Pedido</th>
+                                <th>Cliente</th>
+                                <th>Itens</th>
+                                <th>Valor Total</th>
+                                <th>Status</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Histórico de vendas será inserido aqui -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Reports Section -->
+            <div id="reports" class="section">
+                <h1>Relatórios e Gráficos</h1>
+                
+                <div class="cards">
+                    <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <h3 id="weekly-sales">R$ 0,00</h3>
+                                <p>Vendas da Semana</p>
+                            </div>
+                            <div class="card-icon primary">
+                                <i class="fas fa-chart-line"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <h3 id="store-sales-week">R$ 0,00</h3>
+                                <p>Vendas em Loja</p>
+                            </div>
+                            <div class="card-icon success">
+                                <i class="fas fa-store"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <h3 id="online-sales-week">R$ 0,00</h3>
+                                <p>Vendas Online</p>
+                            </div>
+                            <div class="card-icon info">
+                                <i class="fas fa-globe"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <h3 id="average-ticket">R$ 0,00</h3>
+                                <p>Ticket Médio</p>
+                            </div>
+                            <div class="card-icon warning">
+                                <i class="fas fa-receipt"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="chart-row">
+                    <div class="chart-container">
+                        <h2>Produtos Mais Vendidos</h2>
+                        <div id="products-chart" style="height: 400px;"></div>
+                    </div>
+                    <div class="chart-container">
+                        <h2>Vendas por Categoria</h2>
+                        <div id="category-chart" style="height: 400px;"></div>
+                    </div>
+                </div>
+                
+                <!-- Gráfico de vendas mensais detalhado -->
+                <div class="chart-container">
+                    <h2>Vendas Mensais Detalhadas</h2>
+                    <div id="detailed-monthly-chart" style="height: 400px;"></div>
+                </div>
+            </div>
+
+            <!-- Settings Section -->
+            <div id="settings" class="section">
+                <h1>Configurações</h1>
+                
+                <div class="table-container">
+                    <h2>Configurações do Sistema</h2>
+                    
+                    <div class="form-group">
+                        <label for="company-name">Nome do Estabelecimento</label>
+                        <input type="text" id="company-name" value="PetShop Amigo dos Bichos">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="whatsapp-number">Número do WhatsApp *</label>
+                        <input type="text" id="whatsapp-number" value="+55 (11) 99999-9999" placeholder="+55 (11) 99999-9999">
+                        <small style="color: var(--gray);">Usado para pedidos online</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="low-stock-alert">Alerta de Estoque Baixo</label>
+                        <select id="low-stock-alert">
+                            <option value="5">5 produtos</option>
+                            <option value="10" selected>10 produtos</option>
+                            <option value="15">15 produtos</option>
+                            <option value="20">20 produtos</option>
+                        </select>
+                    </div>
+                    
+                    <button class="btn btn-primary" onclick="saveSettings()">Salvar Configurações</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para adicionar/editar produto -->
+    <div id="product-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="product-modal-title">Adicionar Produto</h2>
+                <button class="close-modal" onclick="closeModal('product-modal')">&times;</button>
+            </div>
+            <div class="form-group">
+                <label for="modal-product-name">Nome do Produto *</label>
+                <input type="text" id="modal-product-name" placeholder="Ex: Ração Premium para Cães">
+            </div>
+            <div class="form-group">
+                <label for="modal-product-category">Categoria *</label>
+                <select id="modal-product-category">
+                    <option value="">Selecione...</option>
+                    <option value="racao">Ração</option>
+                    <option value="petisco">Petisco</option>
+                    <option value="higiene">Higiene</option>
+                    <option value="brinquedo">Brinquedo</option>
+                    <option value="acessorio">Acessório</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="modal-product-price">Preço (R$) *</label>
+                <input type="number" id="modal-product-price" placeholder="Ex: 29.90" step="0.01" min="0">
+            </div>
+            <div class="form-group">
+                <label for="modal-product-stock">Estoque Inicial *</label>
+                <input type="number" id="modal-product-stock" placeholder="Ex: 50" min="0">
+            </div>
+            <div class="form-group">
+                <label for="modal-product-min-stock">Estoque Mínimo *</label>
+                <input type="number" id="modal-product-min-stock" placeholder="Ex: 10" min="0">
+            </div>
+            <div class="form-group">
+                <label for="modal-product-unit">Unidade de Medida *</label>
+                <select id="modal-product-unit">
+                    <option value="">Selecione...</option>
+                    <option value="unidade">Unidade</option>
+                    <option value="kg">Quilograma (kg)</option>
+                    <option value="g">Grama (g)</option>
+                    <option value="l">Litro (l)</option>
+                    <option value="ml">Mililitro (ml)</option>
+                </select>
+            </div>
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button class="btn btn-primary" onclick="saveProduct()" id="save-product-btn">Salvar Produto</button>
+                <button class="btn btn-danger" onclick="closeModal('product-modal')">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para detalhes do pedido -->
+    <div id="order-details-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modal-order-title">Detalhes do Pedido</h2>
+                <button class="close-modal" onclick="closeModal('order-details-modal')">&times;</button>
+            </div>
+            <div id="order-details-content">
+                <!-- Conteúdo dos detalhes do pedido será inserido aqui -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========== DADOS DO SISTEMA ==========
+        const users = [
+            { username: 'admin', password: 'admin123' },
+            { username: 'funcionario', password: 'func123' },
+            { username: 'gerente', password: 'gerente123' }
+        ];
+
+        let products = [];
+        let storeSales = [];
+        let onlineOrders = [];
+        let saleIdCounter = 1;
+        let productIdCounter = 1;
+        let currentProductId = null;
+        let currentFilter = 'pendente';
+        let lastCheckTime = Date.now();
+
+        // ========== INICIALIZAÇÃO ==========
+        window.addEventListener('load', function() {
+            if ("Notification" in window && Notification.permission === "default") {
+                Notification.requestPermission();
+            }
+        });
+
+        // ========== LOGIN ==========
+        function login() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            const user = users.find(u => u.username === username && u.password === password);
+            
+            if (user) {
+                document.getElementById('login-page').style.display = 'none';
+                document.getElementById('app').style.display = 'flex';
+                loadData();
+                updateDashboard();
+                renderProducts();
+                checkForNewOrders();
+                setInterval(checkForNewOrders, 10000);
+            } else {
+                alert('Usuário ou senha incorretos!');
+            }
+        }
+
+        function logout() {
+            document.getElementById('login-page').style.display = 'flex';
+            document.getElementById('app').style.display = 'none';
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+        }
+
+        // ========== CARREGAR DADOS ==========
+        function loadData() {
+            // Carregar produtos
+            const savedProducts = localStorage.getItem('petstock-products');
+            if (savedProducts) {
+                products = JSON.parse(savedProducts);
+                productIdCounter = Math.max(...products.map(p => p.id), 0) + 1;
+            } else {
+                products = getDefaultProducts();
+                productIdCounter = products.length + 1;
+            }
+            
+            // Carregar vendas da loja
+            const savedStoreSales = localStorage.getItem('petstock-store-sales');
+            if (savedStoreSales) storeSales = JSON.parse(savedStoreSales);
+            
+            // Carregar pedidos online
+            const savedOnlineOrders = localStorage.getItem('petstock-orders');
+            if (savedOnlineOrders) {
+                onlineOrders = JSON.parse(savedOnlineOrders);
+                markOrdersAsViewed();
+            }
+            
+            // Carregar contadores
+            const savedSaleIdCounter = localStorage.getItem('petstock-saleIdCounter');
+            if (savedSaleIdCounter) saleIdCounter = parseInt(savedSaleIdCounter);
+        }
+
+        function saveData() {
+            localStorage.setItem('petstock-products', JSON.stringify(products));
+            localStorage.setItem('petstock-store-sales', JSON.stringify(storeSales));
+            localStorage.setItem('petstock-orders', JSON.stringify(onlineOrders));
+            localStorage.setItem('petstock-saleIdCounter', saleIdCounter.toString());
+        }
+
+        function getDefaultProducts() {
+            return [
+                { id: 1, name: 'Ração Premium Cães 15kg', category: 'racao', price: 129.90, stock: 15, minStock: 5, unit: 'kg' },
+                { id: 2, name: 'Ração para Gatos 10kg', category: 'racao', price: 89.90, stock: 22, minStock: 5, unit: 'kg' },
+                { id: 3, name: 'Petisco Ossinho', category: 'petisco', price: 12.90, stock: 45, minStock: 10, unit: 'unidade' },
+                { id: 4, name: 'Shampoo para Cães', category: 'higiene', price: 24.90, stock: 18, minStock: 5, unit: 'unidade' }
+            ];
+        }
+
+        // ========== NAVEGAÇÃO ==========
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.getElementById(sectionId).classList.add('active');
+            
+            document.querySelectorAll('.nav-links a').forEach(link => {
+                link.classList.remove('active');
+            });
+            event.target.closest('a').classList.add('active');
+            
+            const titles = {
+                'dashboard': 'Dashboard',
+                'products': 'Gestão de Produtos',
+                'sales': 'Vendas na Loja',
+                'online-orders': 'Pedidos Online',
+                'history': 'Histórico de Vendas',
+                'reports': 'Relatórios',
+                'settings': 'Configurações'
+            };
+            document.getElementById('page-title').textContent = titles[sectionId];
+            
+            if (sectionId === 'dashboard') {
+                updateDashboard();
+            } else if (sectionId === 'products') {
+                renderProducts();
+            } else if (sectionId === 'online-orders') {
+                renderOnlineOrders(currentFilter);
+            } else if (sectionId === 'history') {
+                renderSalesHistory('today');
+            } else if (sectionId === 'reports') {
+                updateReports();
+            }
+        }
+
+        // ========== DASHBOARD ==========
+        function updateDashboard() {
+            const now = new Date();
+            const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+            
+            const monthlyStoreSales = storeSales
+                .filter(sale => new Date(sale.date) >= startOfMonth)
+                .reduce((total, sale) => total + sale.total, 0);
+            
+            const monthlyOnlineSales = onlineOrders
+                .filter(order => new Date(order.date) >= startOfMonth && order.status !== 'cancelado')
+                .reduce((total, order) => total + order.total, 0);
+            
+            const monthlySales = monthlyStoreSales + monthlyOnlineSales;
+            const totalProducts = products.reduce((total, product) => total + product.stock, 0);
+            const lowStockProducts = products.filter(product => product.stock <= product.minStock && product.stock > 0).length;
+            const totalOnlineOrders = onlineOrders.filter(order => order.status !== 'cancelado').length;
+            
+            document.getElementById('monthly-sales').textContent = `R$ ${monthlySales.toFixed(2).replace('.', ',')}`;
+            document.getElementById('total-products').textContent = totalProducts;
+            document.getElementById('online-orders-count').textContent = totalOnlineOrders;
+            document.getElementById('low-stock-products').textContent = lowStockProducts;
+            
+            // Alertas
+            const lowStockAlert = document.getElementById('low-stock-alert');
+            const lowStockCount = document.getElementById('low-stock-count');
+            if (lowStockProducts > 0) {
+                lowStockAlert.style.display = 'flex';
+                lowStockCount.textContent = lowStockProducts;
+            } else {
+                lowStockAlert.style.display = 'none';
+            }
+            
+            // Novos pedidos
+            const newOrders = onlineOrders.filter(order => 
+                order.status === 'pendente' && (!order.viewed || order.viewed === false)
+            ).length;
+            updateNewOrdersAlert(newOrders);
+            
+            // Tabela estoque baixo
+            updateLowStockTable();
+            
+            // Gráficos
+            updateDashboardCharts();
+        }
+
+        function updateNewOrdersAlert(count) {
+            const alertElement = document.getElementById('new-orders-alert');
+            const countElement = document.getElementById('new-orders-count');
+            const badgeElement = document.getElementById('new-orders-badge');
+            
+            if (count > 0) {
+                alertElement.style.display = 'flex';
+                countElement.textContent = count;
+                badgeElement.textContent = count;
+                badgeElement.style.display = 'inline-block';
+            } else {
+                alertElement.style.display = 'none';
+                badgeElement.style.display = 'none';
+            }
+        }
+
+        function checkForNewOrders() {
+            const lastCheck = lastCheckTime;
+            lastCheckTime = Date.now();
+            
+            const savedOnlineOrders = localStorage.getItem('petstock-orders');
+            if (savedOnlineOrders) {
+                const newOrders = JSON.parse(savedOnlineOrders);
+                const newOrderCount = newOrders.filter(order => 
+                    new Date(order.date).getTime() > lastCheck
+                ).length;
+                
+                if (newOrderCount > 0) {
+                    onlineOrders = newOrders;
+                    updateDashboard();
+                }
+            }
+        }
+
+        function markOrdersAsViewed() {
+            onlineOrders.forEach(order => {
+                order.viewed = true;
+            });
+            saveData();
+        }
+
+        function updateLowStockTable() {
+            const table = document.getElementById('low-stock-table').querySelector('tbody');
+            table.innerHTML = '';
+            
+            products
+                .filter(product => product.stock <= product.minStock)
+                .forEach(product => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${product.name}</td>
+                        <td>${getCategoryName(product.category)}</td>
+                        <td>${product.stock}</td>
+                        <td>${product.minStock}</td>
+                        <td><span class="status ${product.stock === 0 ? 'out-of-stock' : 'low-stock'}">${product.stock === 0 ? 'Esgotado' : 'Baixo'}</span></td>
+                        <td>
+                            <button class="btn btn-primary btn-sm" onclick="restockProduct(${product.id})">Repor</button>
+                        </td>
+                    `;
+                    table.appendChild(row);
+                });
+        }
+
+        function getCategoryName(category) {
+            const categories = {
+                'racao': 'Ração',
+                'petisco': 'Petisco',
+                'higiene': 'Higiene',
+                'brinquedo': 'Brinquedo',
+                'acessorio': 'Acessório'
+            };
+            return categories[category] || category;
+        }
+
+        // ========== PRODUTOS ==========
+        function renderProducts() {
+            const productsGrid = document.getElementById('products-grid');
+            productsGrid.innerHTML = '';
+            
+            products.forEach(product => {
+                const productCard = document.createElement('div');
+                productCard.className = 'product-card';
+                productCard.innerHTML = `
+                    <div style="font-weight: 600; margin-bottom: 10px; font-size: 1.1rem;">${product.name}</div>
+                    <div style="color: var(--primary); font-weight: 600; margin-bottom: 5px;">R$ ${product.price.toFixed(2)}</div>
+                    <div style="color: var(--gray); font-size: 0.9rem; margin-bottom: 5px;">Estoque: ${product.stock} ${product.unit}</div>
+                    <div style="color: var(--gray); font-size: 0.9rem; margin-bottom: 15px;">Mínimo: ${product.minStock}</div>
+                    <div style="display: flex; gap: 10px;">
+                        <button class="btn btn-primary btn-sm" onclick="editProduct(${product.id})" style="flex: 1;">Editar</button>
+                        <button class="btn btn-danger btn-sm" onclick="deleteProduct(${product.id})" style="flex: 1;">Excluir</button>
+                    </div>
+                `;
+                productsGrid.appendChild(productCard);
+            });
+        }
+
+        function searchProducts() {
+            const searchTerm = document.getElementById('search-products').value.toLowerCase();
+            const productCards = document.querySelectorAll('#products-grid .product-card');
+            
+            productCards.forEach(card => {
+                const productName = card.querySelector('div').textContent.toLowerCase();
+                if (productName.includes(searchTerm)) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        function showAddProductModal() {
+            currentProductId = null;
+            document.getElementById('product-modal-title').textContent = 'Adicionar Produto';
+            document.getElementById('save-product-btn').textContent = 'Salvar Produto';
+            
+            // Limpar campos
+            document.getElementById('modal-product-name').value = '';
+            document.getElementById('modal-product-category').value = '';
+            document.getElementById('modal-product-price').value = '';
+            document.getElementById('modal-product-stock').value = '';
+            document.getElementById('modal-product-min-stock').value = '';
+            document.getElementById('modal-product-unit').value = '';
+            
+            openModal('product-modal');
+        }
+
+        function editProduct(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+            
+            currentProductId = productId;
+            document.getElementById('product-modal-title').textContent = 'Editar Produto';
+            document.getElementById('save-product-btn').textContent = 'Atualizar Produto';
+            
+            document.getElementById('modal-product-name').value = product.name;
+            document.getElementById('modal-product-category').value = product.category;
+            document.getElementById('modal-product-price').value = product.price;
+            document.getElementById('modal-product-stock').value = product.stock;
+            document.getElementById('modal-product-min-stock').value = product.minStock;
+            document.getElementById('modal-product-unit').value = product.unit;
+            
+            openModal('product-modal');
+        }
+
+        function saveProduct() {
+            const name = document.getElementById('modal-product-name').value.trim();
+            const category = document.getElementById('modal-product-category').value;
+            const price = parseFloat(document.getElementById('modal-product-price').value);
+            const stock = parseInt(document.getElementById('modal-product-stock').value);
+            const minStock = parseInt(document.getElementById('modal-product-min-stock').value);
+            const unit = document.getElementById('modal-product-unit').value;
+            
+            if (!name || !category || isNaN(price) || isNaN(stock) || isNaN(minStock) || !unit) {
+                alert('Por favor, preencha todos os campos!');
+                return;
+            }
+            
+            if (currentProductId) {
+                // Atualizar produto existente
+                const productIndex = products.findIndex(p => p.id === currentProductId);
+                if (productIndex !== -1) {
+                    products[productIndex] = {
+                        ...products[productIndex],
+                        name,
+                        category,
+                        price,
+                        stock,
+                        minStock,
+                        unit
+                    };
+                    alert('Produto atualizado com sucesso!');
+                }
+            } else {
+                // Adicionar novo produto
+                const newProduct = {
+                    id: productIdCounter++,
+                    name,
+                    category,
+                    price,
+                    stock,
+                    minStock,
+                    unit
+                };
+                products.push(newProduct);
+                alert('Produto adicionado com sucesso!');
+            }
+            
+            saveData();
+            renderProducts();
+            updateDashboard();
+            closeModal('product-modal');
+        }
+
+        function deleteProduct(productId) {
+            if (!confirm('Tem certeza que deseja excluir este produto?')) return;
+            
+            // Verificar se o produto está em algum pedido
+            const productInOrders = onlineOrders.some(order => 
+                order.items.some(item => item.productId === productId)
+            ) || storeSales.some(sale => 
+                sale.items.some(item => item.productId === productId)
+            );
+            
+            if (productInOrders) {
+                alert('Este produto não pode ser excluído porque está em pedidos existentes.');
+                return;
+            }
+            
+            products = products.filter(p => p.id !== productId);
+            saveData();
+            renderProducts();
+            updateDashboard();
+            alert('Produto excluído com sucesso!');
+        }
+
+        function restockProduct(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+            
+            const quantity = prompt(`Quantas unidades deseja adicionar ao estoque de "${product.name}"?`, "10");
+            if (quantity && !isNaN(quantity) && parseInt(quantity) > 0) {
+                product.stock += parseInt(quantity);
+                saveData();
+                updateDashboard();
+                renderProducts();
+                alert(`Estoque reposto! Novo estoque: ${product.stock}`);
+            }
+        }
+
+        // ========== VENDAS LOJA FÍSICA ==========
+        function searchProductsForSale() {
+            const searchTerm = document.getElementById('product-search').value.toLowerCase();
+            const selects = document.querySelectorAll('#sales-items select');
+            
+            selects.forEach(select => {
+                const options = Array.from(select.options);
+                let hasVisible = false;
+                
+                options.forEach(option => {
+                    if (option.value === '') {
+                        option.style.display = 'block';
+                        return;
+                    }
+                    
+                    if (option.text.toLowerCase().includes(searchTerm)) {
+                        option.style.display = 'block';
+                        hasVisible = true;
+                    } else {
+                        option.style.display = 'none';
+                    }
+                });
+                
+                if (!hasVisible && searchTerm) {
+                    select.style.display = 'none';
+                } else {
+                    select.style.display = '';
+                }
+            });
+        }
+
+        function addProductToSale() {
+            const salesItems = document.getElementById('sales-items');
+            const newRow = document.createElement('tr');
+            
+            let productOptions = '<option value="">Selecione um produto</option>';
+            products.forEach(product => {
+                if (product.stock > 0) {
+                    productOptions += `<option value="${product.id}" data-price="${product.price}" data-stock="${product.stock}">${product.name} (Estoque: ${product.stock})</option>`;
+                }
+            });
+            
+            newRow.innerHTML = `
+                <td>
+                    <select onchange="updateSaleItem(this)" style="width: 100%;">
+                        ${productOptions}
+                    </select>
+                </td>
+                <td class="unit-price">R$ 0,00</td>
+                <td class="stock">-</td>
+                <td><input type="number" value="1" min="1" class="quantity" style="width: 80px;" onchange="updateSaleTotal()"></td>
+                <td class="subtotal">R$ 0,00</td>
+                <td><button class="btn btn-danger btn-sm" onclick="removeSaleItem(this)">Remover</button></td>
+            `;
+            
+            salesItems.appendChild(newRow);
+            updateSaleTotal();
+        }
+
+        function updateSaleItem(select) {
+            const selectedOption = select.options[select.selectedIndex];
+            const price = parseFloat(selectedOption.getAttribute('data-price')) || 0;
+            const stock = parseInt(selectedOption.getAttribute('data-stock')) || 0;
+            
+            const row = select.closest('tr');
+            row.querySelector('.unit-price').textContent = `R$ ${price.toFixed(2).replace('.', ',')}`;
+            row.querySelector('.stock').textContent = stock;
+            
+            const quantityInput = row.querySelector('.quantity');
+            quantityInput.max = stock;
+            
+            if (parseInt(quantityInput.value) > stock) {
+                quantityInput.value = stock;
+            }
+            
+            updateSaleTotal();
+        }
+
+        function removeSaleItem(button) {
+            const row = button.closest('tr');
+            row.remove();
+            updateSaleTotal();
+        }
+
+        function updateSaleTotal() {
+            const rows = document.querySelectorAll('#sales-items tr');
+            let total = 0;
+            
+            rows.forEach(row => {
+                const select = row.querySelector('select');
+                const selectedOption = select.options[select.selectedIndex];
+                const price = parseFloat(selectedOption.getAttribute('data-price')) || 0;
+                const quantity = parseInt(row.querySelector('.quantity').value) || 0;
+                const subtotal = price * quantity;
+                
+                row.querySelector('.subtotal').textContent = `R$ ${subtotal.toFixed(2).replace('.', ',')}`;
+                total += subtotal;
+            });
+            
+            document.getElementById('sale-total').textContent = total.toFixed(2).replace('.', ',');
+        }
+
+        function finalizeStoreSale() {
+            const clientName = document.getElementById('client-name').value.trim() || 'Cliente não identificado';
+            const total = parseFloat(document.getElementById('sale-total').textContent.replace(',', '.'));
+            
+            if (total === 0) {
+                alert('Adicione pelo menos um produto à venda!');
+                return;
+            }
+            
+            const rows = document.querySelectorAll('#sales-items tr');
+            let saleItems = [];
+            let hasError = false;
+            
+            rows.forEach(row => {
+                const select = row.querySelector('select');
+                const productId = parseInt(select.value);
+                const product = products.find(p => p.id === productId);
+                const quantity = parseInt(row.querySelector('.quantity').value);
+                
+                if (!product) {
+                    alert('Selecione um produto válido!');
+                    hasError = true;
+                    return;
+                }
+                
+                if (quantity > product.stock) {
+                    alert(`Estoque insuficiente para ${product.name}! Estoque disponível: ${product.stock}`);
+                    hasError = true;
+                    return;
+                }
+                
+                saleItems.push({
+                    productId: product.id,
+                    productName: product.name,
+                    quantity: quantity,
+                    price: product.price
+                });
+            });
+            
+            if (hasError || saleItems.length === 0) return;
+            
+            if (confirm(`Confirmar venda no valor de R$ ${total.toFixed(2).replace('.', ',')}?`)) {
+                // Atualizar estoque
+                saleItems.forEach(item => {
+                    const product = products.find(p => p.id === item.productId);
+                    if (product) {
+                        product.stock -= item.quantity;
+                    }
+                });
+                
+                // Registrar venda
+                const sale = {
+                    id: `STORE-${saleIdCounter++}`,
+                    date: new Date(),
+                    clientName: clientName,
+                    items: saleItems,
+                    total: total,
+                    source: 'loja-fisica',
+                    status: 'concluido'
+                };
+                
+                storeSales.push(sale);
+                
+                // Limpar formulário
+                document.getElementById('sales-items').innerHTML = '';
+                document.getElementById('sale-total').textContent = '0,00';
+                document.getElementById('client-name').value = '';
+                document.getElementById('product-search').value = '';
+                
+                // Salvar e atualizar
+                saveData();
+                updateDashboard();
+                updateReports();
+                renderSalesHistory('today');
+                
+                alert(`Venda #${sale.id} realizada com sucesso!`);
+            }
+        }
+
+        // ========== PEDIDOS ONLINE ==========
+        function filterOnlineOrders(filter) {
+            currentFilter = filter;
+            document.querySelectorAll('#online-orders .tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            renderOnlineOrders(filter);
+        }
+
+        function renderOnlineOrders(filter = 'pendente') {
+            const table = document.getElementById('online-orders-table').querySelector('tbody');
+            table.innerHTML = '';
+            
+            let filteredOrders = onlineOrders;
+            if (filter !== 'all') {
+                filteredOrders = onlineOrders.filter(order => order.status === filter);
+            }
+            
+            filteredOrders.sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            filteredOrders.forEach(order => {
+                const row = document.createElement('tr');
+                const date = new Date(order.date);
+                const formattedDate = `${date.toLocaleDateString()} ${date.toLocaleTimeString().slice(0, 5)}`;
+                
+                row.innerHTML = `
+                    <td><strong>#${order.id}</strong></td>
+                    <td>${order.customer.name}</td>
+                    <td>${order.customer.phone}</td>
+                    <td>${order.items.length} item(s)</td>
+                    <td>R$ ${order.total.toFixed(2)}</td>
+                    <td><span class="status ${order.status}">${order.status}</span></td>
+                    <td>${formattedDate}</td>
+                    <td>
+                        <button class="btn btn-primary btn-sm" onclick="viewOrderDetails('${order.id}')" title="Visualizar">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <button class="btn btn-success btn-sm" onclick="updateOrderStatus('${order.id}', 'preparando')" ${order.status !== 'pendente' ? 'disabled' : ''} title="Iniciar Preparação">
+                            <i class="fas fa-play"></i>
+                        </button>
+                        <button class="btn btn-warning btn-sm" onclick="updateOrderStatus('${order.id}', 'entregue')" ${order.status !== 'preparando' ? 'disabled' : ''} title="Marcar como Entregue">
+                            <i class="fas fa-check"></i>
+                        </button>
+                        <button class="btn btn-danger btn-sm" onclick="deleteOrder('${order.id}')" title="Excluir Pedido">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </td>
+                `;
+                table.appendChild(row);
+            });
+            
+            if (filter === 'pendente') {
+                markOrdersAsViewed();
+                updateNewOrdersAlert(0);
+            }
+        }
+
+        function viewOrderDetails(orderId) {
+            const order = onlineOrders.find(o => o.id === orderId);
+            if (!order) return;
+            
+            const modalTitle = document.getElementById('modal-order-title');
+            const modalContent = document.getElementById('order-details-content');
+            
+            modalTitle.textContent = `Pedido #${orderId}`;
+            
+            let content = `
+                <div style="margin-bottom: 20px;">
+                    <h3 style="color: var(--primary); margin-bottom: 15px;">📋 Informações do Pedido</h3>
+                    <p><strong>ID:</strong> ${order.id}</p>
+                    <p><strong>Data:</strong> ${new Date(order.date).toLocaleString()}</p>
+                    <p><strong>Status:</strong> <span class="status ${order.status}">${order.status}</span></p>
+                    <p><strong>Origem:</strong> Cardápio Digital</p>
+                </div>
+                
+                <div style="margin-bottom: 20px;">
+                    <h3 style="color: var(--primary); margin-bottom: 15px;">👤 Dados do Cliente</h3>
+                    <p><strong>Nome:</strong> ${order.customer.name}</p>
+                    <p><strong>Telefone:</strong> ${order.customer.phone}</p>
+                    <p><strong>Endereço:</strong> ${order.customer.address}</p>
+                    ${order.customer.complement ? `<p><strong>Complemento:</strong> ${order.customer.complement}</p>` : ''}
+                    <p><strong>Bairro:</strong> ${order.customer.neighborhood}</p>
+                    ${order.customer.notes ? `<p><strong>Observações:</strong> ${order.customer.notes}</p>` : ''}
+                </div>
+                
+                <div style="margin-bottom: 20px;">
+                    <h3 style="color: var(--primary); margin-bottom: 15px;">🛒 Itens do Pedido</h3>
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <thead>
+                            <tr style="background: var(--light-gray);">
+                                <th style="padding: 10px; text-align: left;">Produto</th>
+                                <th style="padding: 10px; text-align: center;">Qtd</th>
+                                <th style="padding: 10px; text-align: right;">Preço</th>
+                                <th style="padding: 10px; text-align: right;">Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+            
+            order.items.forEach(item => {
+                const subtotal = item.price * item.quantity;
+                content += `
+                    <tr>
+                        <td style="padding: 10px; border-bottom: 1px solid var(--light-gray);">${item.name}</td>
+                        <td style="padding: 10px; border-bottom: 1px solid var(--light-gray); text-align: center;">${item.quantity}</td>
+                        <td style="padding: 10px; border-bottom: 1px solid var(--light-gray); text-align: right;">R$ ${item.price.toFixed(2)}</td>
+                        <td style="padding: 10px; border-bottom: 1px solid var(--light-gray); text-align: right;">R$ ${subtotal.toFixed(2)}</td>
+                    </tr>
+                `;
+            });
+            
+            content += `
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="3" style="padding: 10px; text-align: right; font-weight: bold;">Total:</td>
+                                <td style="padding: 10px; text-align: right; font-weight: bold;">R$ ${order.total.toFixed(2)}</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+                
+                <div>
+                    <h3 style="color: var(--primary); margin-bottom: 15px;">💳 Pagamento</h3>
+                    <p><strong>Forma:</strong> ${getPaymentMethodName(order.paymentMethod)}</p>
+                </div>
+            `;
+            
+            modalContent.innerHTML = content;
+            openModal('order-details-modal');
+        }
+
+        function updateOrderStatus(orderId, newStatus) {
+            const order = onlineOrders.find(o => o.id === orderId);
+            if (!order) return;
+            
+            const oldStatus = order.status;
+            order.status = newStatus;
+            order.updatedAt = new Date();
+            
+            // Se cancelar, devolver estoque
+            if (newStatus === 'cancelado' && oldStatus !== 'cancelado') {
+                order.items.forEach(item => {
+                    const product = products.find(p => p.id === item.productId);
+                    if (product) {
+                        product.stock += item.quantity;
+                    }
+                });
+            }
+            
+            saveData();
+            renderOnlineOrders(currentFilter);
+            updateDashboard();
+            updateReports();
+            
+            alert(`Status do pedido #${orderId} atualizado para "${newStatus}"`);
+        }
+
+        function deleteOrder(orderId) {
+            if (!confirm('Tem certeza que deseja excluir este pedido? Esta ação não pode ser desfeita.')) return;
+            
+            const order = onlineOrders.find(o => o.id === orderId);
+            if (!order) return;
+            
+            // Devolver estoque se o pedido não estava cancelado
+            if (order.status !== 'cancelado') {
+                order.items.forEach(item => {
+                    const product = products.find(p => p.id === item.productId);
+                    if (product) {
+                        product.stock += item.quantity;
+                    }
+                });
+            }
+            
+            // Remover pedido
+            onlineOrders = onlineOrders.filter(o => o.id !== orderId);
+            saveData();
+            renderOnlineOrders(currentFilter);
+            updateDashboard();
+            updateReports();
+            
+            alert(`Pedido #${orderId} excluído com sucesso!`);
+        }
+
+        function getPaymentMethodName(method) {
+            const methods = {
+                'dinheiro': '💵 Dinheiro na Entrega',
+                'pix': '📱 PIX',
+                'cartao': '💳 Cartão',
+                'cartao_maquina': '💳 Cartão (Máquina)'
+            };
+            return methods[method] || method;
+        }
+
+        // ========== HISTÓRICO ==========
+        function filterHistory(filter) {
+            document.querySelectorAll('#history .tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            renderSalesHistory(filter);
+        }
+
+        function renderSalesHistory(filter = 'today') {
+            const table = document.getElementById('sales-history').querySelector('tbody');
+            table.innerHTML = '';
+            
+            const now = new Date();
+            let allSales = [
+                ...storeSales.map(s => ({ ...s, type: 'store' })),
+                ...onlineOrders.filter(o => o.status !== 'cancelado').map(o => ({ ...o, type: 'online' }))
+            ];
+            
+            let filteredSales = allSales;
+            
+            switch(filter) {
+                case 'today':
+                    const today = new Date();
+                    today.setHours(0, 0, 0, 0);
+                    filteredSales = allSales.filter(sale => new Date(sale.date) >= today);
+                    break;
+                case 'week':
+                    const startOfWeek = new Date(now);
+                    startOfWeek.setDate(now.getDate() - now.getDay());
+                    startOfWeek.setHours(0, 0, 0, 0);
+                    filteredSales = allSales.filter(sale => new Date(sale.date) >= startOfWeek);
+                    break;
+                case 'month':
+                    const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+                    filteredSales = allSales.filter(sale => new Date(sale.date) >= startOfMonth);
+                    break;
+                case 'store':
+                    filteredSales = allSales.filter(sale => sale.type === 'store');
+                    break;
+                case 'online':
+                    filteredSales = allSales.filter(sale => sale.type === 'online');
+                    break;
+                case 'all':
+                default:
+                    filteredSales = allSales;
+                    break;
+            }
+            
+            filteredSales.sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            filteredSales.forEach(sale => {
+                const row = document.createElement('tr');
+                const date = new Date(sale.date);
+                const formattedDate = `${date.toLocaleDateString()} ${date.toLocaleTimeString().slice(0, 5)}`;
+                const originBadge = sale.type === 'online' 
+                    ? '<span class="order-badge badge-online">Online</span>' 
+                    : '<span class="order-badge badge-store">Loja</span>';
+                
+                row.innerHTML = `
+                    <td>${formattedDate}</td>
+                    <td>${originBadge}</td>
+                    <td>${sale.id}</td>
+                    <td>${sale.clientName || sale.customer?.name || 'Cliente não identificado'}</td>
+                    <td>${sale.items?.length || 0} item(s)</td>
+                    <td>R$ ${sale.total.toFixed(2)}</td>
+                    <td><span class="status ${sale.status || 'concluido'}">${sale.status || 'concluido'}</span></td>
+                    <td>
+                        <button class="btn btn-primary btn-sm" onclick="viewSaleHistoryDetails('${sale.id}', '${sale.type}')">
+                            Detalhes
+                        </button>
+                    </td>
+                `;
+                table.appendChild(row);
+            });
+        }
+
+        // ========== RELATÓRIOS ==========
+        function updateReports() {
+            const now = new Date();
+            const startOfWeek = new Date(now);
+            startOfWeek.setDate(now.getDate() - now.getDay());
+            startOfWeek.setHours(0, 0, 0, 0);
+            const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+            
+            // VENDAS DA SEMANA (TOTAL)
+            const weeklyStoreSales = storeSales
+                .filter(sale => new Date(sale.date) >= startOfWeek)
+                .reduce((total, sale) => total + sale.total, 0);
+            
+            const weeklyOnlineSales = onlineOrders
+                .filter(order => new Date(order.date) >= startOfWeek && order.status !== 'cancelado')
+                .reduce((total, order) => total + order.total, 0);
+            
+            const weeklySales = weeklyStoreSales + weeklyOnlineSales;
+            
+            // VENDAS EM LOJA (SEMANA)
+            const storeSalesWeek = storeSales
+                .filter(sale => new Date(sale.date) >= startOfWeek)
+                .reduce((total, sale) => total + sale.total, 0);
+            
+            // VENDAS ONLINE (SEMANA)
+            const onlineSalesWeek = onlineOrders
+                .filter(order => new Date(order.date) >= startOfWeek && order.status !== 'cancelado')
+                .reduce((total, order) => total + order.total, 0);
+            
+            // TICKET MÉDIO
+            const allSalesCount = storeSales.filter(sale => new Date(sale.date) >= startOfWeek).length +
+                                onlineOrders.filter(order => new Date(order.date) >= startOfWeek && order.status !== 'cancelado').length;
+            const averageTicket = allSalesCount > 0 ? weeklySales / allSalesCount : 0;
+            
+            // Atualizar cards
+            document.getElementById('weekly-sales').textContent = `R$ ${weeklySales.toFixed(2).replace('.', ',')}`;
+            document.getElementById('store-sales-week').textContent = `R$ ${storeSalesWeek.toFixed(2).replace('.', ',')}`;
+            document.getElementById('online-sales-week').textContent = `R$ ${onlineSalesWeek.toFixed(2).replace('.', ',')}`;
+            document.getElementById('average-ticket').textContent = `R$ ${averageTicket.toFixed(2).replace('.', ',')}`;
+            
+            // Atualizar gráficos
+            updateReportCharts();
+        }
+
+        // ========== CONFIGURAÇÕES ==========
+        function saveSettings() {
+            const whatsappNumber = document.getElementById('whatsapp-number').value;
+            localStorage.setItem('petstock-whatsapp', whatsappNumber);
+            alert('Configurações salvas com sucesso!');
+        }
+
+        // ========== FUNÇÕES AUXILIARES ==========
+        function openModal(modalId) {
+            document.getElementById(modalId).style.display = 'flex';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        // ========== GRÁFICOS ==========
+        google.charts.load('current', {'packages':['corechart']});
+        
+        function updateDashboardCharts() {
+            google.charts.setOnLoadCallback(drawDashboardCharts);
+        }
+        
+        function updateReportCharts() {
+            google.charts.setOnLoadCallback(drawReportCharts);
+        }
+        
+        function drawDashboardCharts() {
+            const salesData = google.visualization.arrayToDataTable([
+                ['Mês', 'Loja Física', 'Online'],
+                ['Jan', 1200, 300],
+                ['Fev', 1170, 400],
+                ['Mar', 660, 200],
+                ['Abr', 1030, 350],
+                ['Mai', 1250, 450],
+                ['Jun', 1530, 500],
+                ['Jul', 1890, 600],
+                ['Ago', 2100, 700],
+                ['Set', 1850, 550],
+                ['Out', 1680, 500],
+                ['Nov', 1240, 400],
+                ['Dez', 950, 300]
+            ]);
+            
+            const salesOptions = {
+                title: 'Vendas Mensais (R$)',
+                curveType: 'function',
+                legend: { position: 'bottom' },
+                series: {
+                    0: { color: '#4361ee' },
+                    1: { color: '#8a2be2' }
+                }
+            };
+            
+            const salesChart = new google.visualization.LineChart(document.getElementById('sales-chart'));
+            salesChart.draw(salesData, salesOptions);
+        }
+        
+        function drawReportCharts() {
+            // Dados reais para gráficos
+            const now = new Date();
+            const startOfWeek = new Date(now);
+            startOfWeek.setDate(now.getDate() - now.getDay());
+            startOfWeek.setHours(0, 0, 0, 0);
+            const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+            
+            // ========== PRODUTOS MAIS VENDIDOS (MÊS ATUAL) ==========
+            // Coletar dados de vendas do mês atual
+            const monthlySales = [
+                ...storeSales.filter(sale => new Date(sale.date) >= startOfMonth),
+                ...onlineOrders.filter(order => new Date(order.date) >= startOfMonth && order.status !== 'cancelado')
+            ];
+            
+            // Contar produtos vendidos
+            const productSales = {};
+            monthlySales.forEach(sale => {
+                sale.items.forEach(item => {
+                    if (!productSales[item.productName]) {
+                        productSales[item.productName] = 0;
+                    }
+                    productSales[item.productName] += item.quantity;
+                });
+            });
+            
+            // Converter para array e ordenar
+            const topProducts = Object.entries(productSales)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 8);
+            
+            // Preparar dados para o gráfico
+            const productsData = new google.visualization.DataTable();
+            productsData.addColumn('string', 'Produto');
+            productsData.addColumn('number', 'Quantidade Vendida');
+            
+            if (topProducts.length > 0) {
+                topProducts.forEach(([product, quantity]) => {
+                    productsData.addRow([product, quantity]);
+                });
+            } else {
+                productsData.addRow(['Nenhuma venda ainda', 0]);
+            }
+            
+            const productsOptions = {
+                title: 'Produtos Mais Vendidos (Mês Atual)',
+                pieHole: 0.4,
+                colors: ['#4361ee', '#3f37c9', '#4cc9f0', '#f8961e', '#f72585', '#8a2be2', '#10b981', '#3b82f6'],
+                chartArea: { width: '90%', height: '80%' }
+            };
+            
+            const productsChart = new google.visualization.PieChart(document.getElementById('products-chart'));
+            productsChart.draw(productsData, productsOptions);
+            
+            // ========== VENDAS POR CATEGORIA (MÊS ATUAL) ==========
+            const categorySales = {};
+            monthlySales.forEach(sale => {
+                sale.items.forEach(item => {
+                    // Encontrar a categoria do produto
+                    const product = products.find(p => p.name === item.productName);
+                    if (product) {
+                        const category = getCategoryName(product.category);
+                        if (!categorySales[category]) {
+                            categorySales[category] = 0;
+                        }
+                        categorySales[category] += item.quantity * item.price;
+                    }
+                });
+            });
+            
+            const categoryData = new google.visualization.DataTable();
+            categoryData.addColumn('string', 'Categoria');
+            categoryData.addColumn('number', 'Vendas (R$)');
+            
+            const categories = Object.entries(categorySales)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 6);
+            
+            if (categories.length > 0) {
+                categories.forEach(([category, total]) => {
+                    categoryData.addRow([category, total]);
+                });
+            } else {
+                categoryData.addRow(['Nenhuma venda', 0]);
+            }
+            
+            const categoryOptions = {
+                title: 'Vendas por Categoria (Mês Atual - R$)',
+                pieHole: 0.4,
+                colors: ['#4361ee', '#4cc9f0', '#f8961e', '#10b981', '#8a2be2', '#f72585'],
+                chartArea: { width: '90%', height: '80%' }
+            };
+            
+            const categoryChart = new google.visualization.PieChart(document.getElementById('category-chart'));
+            categoryChart.draw(categoryData, categoryOptions);
+            
+            // ========== VENDAS MENSAL DETALHADA (LINHA) ==========
+            const detailedData = new google.visualization.DataTable();
+            detailedData.addColumn('string', 'Mês');
+            detailedData.addColumn('number', 'Loja Física');
+            detailedData.addColumn('number', 'Online');
+            
+            // Gerar dados dos últimos 6 meses
+            const monthlyData = [];
+            for (let i = 5; i >= 0; i--) {
+                const monthDate = new Date(now.getFullYear(), now.getMonth() - i, 1);
+                const monthName = monthDate.toLocaleDateString('pt-BR', { month: 'short' });
+                const monthStart = new Date(monthDate.getFullYear(), monthDate.getMonth(), 1);
+                const monthEnd = new Date(monthDate.getFullYear(), monthDate.getMonth() + 1, 0);
+                
+                // Calcular vendas da loja
+                const monthStoreSales = storeSales
+                    .filter(sale => {
+                        const saleDate = new Date(sale.date);
+                        return saleDate >= monthStart && saleDate <= monthEnd;
+                    })
+                    .reduce((total, sale) => total + sale.total, 0);
+                
+                // Calcular vendas online
+                const monthOnlineSales = onlineOrders
+                    .filter(order => {
+                        const orderDate = new Date(order.date);
+                        return orderDate >= monthStart && orderDate <= monthEnd && order.status !== 'cancelado';
+                    })
+                    .reduce((total, order) => total + order.total, 0);
+                
+                monthlyData.push([monthName, monthStoreSales, monthOnlineSales]);
+            }
+            
+            detailedData.addRows(monthlyData);
+            
+            const detailedOptions = {
+                title: 'Vendas dos Últimos 6 Meses',
+                curveType: 'function',
+                legend: { position: 'bottom' },
+                series: {
+                    0: { color: '#4361ee' },
+                    1: { color: '#8a2be2' }
+                },
+                hAxis: {
+                    title: 'Mês'
+                },
+                vAxis: {
+                    title: 'Valor (R$)',
+                    format: 'currency'
+                }
+            };
+            
+            const detailedChart = new google.visualization.LineChart(document.getElementById('detailed-monthly-chart'));
+            detailedChart.draw(detailedData, detailedOptions);
+        }
+    </script>
+</body>
+</html>
